@@ -1,6 +1,6 @@
 /*
  * Jazz Tension Map
- * A browser jazz generator driven by tension curves and mood research.
+ * This is a browser jazz generator driven by tension curves and mood research.
  * Sections: data (chords, moods, licks, sources) -> key changes -> harmony engine ->
  * arrangement (build) -> mood analysis -> state/blocks -> audio + scheduler ->
  * drawing -> rendering -> library/song -> sheet music (ABC) -> controls -> start-up.
