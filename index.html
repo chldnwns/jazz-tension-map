@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jazz Tension Map</title>
+<meta name="description" content="Draw a tension curve and a jazz band plays it: mood-tagged harmony, famous licks, per-instrument tension, song arranging and sheet music export.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="appbar">
+ <div class="ab1">
+  <span class="brand">Jazz Tension Map</span>
+  <div class="tp"><button class="play" id="play">▶ Play</button><button class="btn" id="take">New take</button><button class="btn" id="qsave">Save block</button><button class="btn" id="aplay" disabled>▶ Song</button></div>
+  <div class="now" id="now" aria-live="polite"><b></b><span>Press play, or click any chord to hear it</span></div>
+ </div>
+ <nav class="tabs" id="tabs" aria-label="Views"><a href="#compose" data-v="compose">Compose</a><a href="#band" data-v="band">Band</a><a href="#mood" data-v="mood">Mood</a><a href="#song" data-v="song">Song</a><a href="#sheet" data-v="sheet">Sheet music</a><a href="#atlas" data-v="atlas">Atlas</a><span class="toast" id="toast" aria-live="polite"></span></nav>
+</header>
+<main class="band">
+<h1 class="vh">Jazz Tension Map</h1>
+<div class="view" id="v-compose">
+<p class="lede">Drag the lane to set how tense each moment feels, then let the band play it. Save takes as blocks, build them into a song and print it as sheet music. Every chord, scale, mode and move is tagged with a mood from listening research.</p>
+<section class="deck" aria-label="Tension lane and chord chart">
+ <div class="lanebar"><span class="lbl">Tension lane:</span><div class="chips" id="lanes" role="group" aria-label="Which tension lane to edit"></div><button class="btn sm" id="follow" hidden>Follow harmony again</button><button class="btn sm" id="copy">Copy chart</button></div>
+ <div class="scroll"><div class="lane" id="lane">
+  <div class="row" id="bars"></div>
+  <div class="fig"><svg id="ed" role="img" aria-label="Tension per chord, from 0 Home to 5 Burn. Drag to change."></svg></div>
+  <div class="row" id="chs"></div>
+  <div class="row" id="ks"></div>
+ </div></div>
+ <p class="lab" id="kh"></p>
+ <div class="shapes" id="shapes"><span>Shape:</span></div>
+</section>
+<div class="cols">
+ <section class="card">
+  <h2>The band</h2>
+  <div class="grid2">
+   <label class="f">Home key<select id="key"></select></label>
+   <label class="f">Mode<select id="mode"></select></label>
+   <label class="f">Length<select id="bars"><option>4</option><option selected>8</option><option>12</option><option>16</option></select></label>
+   <label class="f">Chords per bar<select id="per"><option value="1">1</option><option value="2">2</option></select></label>
+   <label class="f"><span class="lb">Tempo <output id="tempoO"></output></span><input type="range" id="tempo" min="60" max="240" step="2"></label>
+   <label class="f"><span class="lb">Swing <output id="swingO"></output></span><input type="range" id="swing" min="50" max="75"></label>
+   <label class="f"><span class="lb">Melody density <output id="densO"></output></span><input type="range" id="dens" min="10" max="95"></label>
+   <label class="f"><span class="lb">Surprise <output id="creaO"></output></span><input type="range" id="crea" min="0" max="100"></label>
+   <label class="f"><span class="lb">Famous licks <output id="lickO"></output></span><input type="range" id="lick" min="0" max="100"></label>
+  </div>
+  <label class="chk"><input type="checkbox" id="loop"> Play a new take every time the loop comes round</label>
+ </section>
+ <section class="card">
+  <h2>Key change lab</h2>
+  <button class="btn" id="modOn" aria-pressed="false">Key changes: off</button>
+  <div class="grid2">
+   <label class="f">Move<select id="move"></select></label>
+   <label class="f">Where<select id="where"><option value="peaks">At tension peaks</option><option value="4">Every 4 bars</option><option value="2">Every 2 bars</option><option value="man">Where I click</option></select></label>
+  </div>
+  <label class="chk"><input type="checkbox" id="home" checked> Come back home for the last bar</label>
+  <button class="btn" id="disc">Discover a key change</button>
+  <p class="path" id="path"></p>
+  <p class="note" id="mx"></p>
+  <p class="note">If the chord before a key change is at Lift or higher, it becomes the doorway: ii or V of the new key. With a mood picked, Discover favours moves whose mood is near it.</p>
+ </section>
+</div>
+</div>
+<div class="view" id="v-band" hidden>
+<section class="card" aria-label="Instruments">
+ <h2>Instruments</h2>
+ <p class="note" style="margin:6px 0 12px">Each player has its own sound, style and tension lane. A lane follows the harmony until you edit it: press “Edit its tension”, or pick the player’s tab above the lane.</p>
+ <div class="inst" id="inst"></div>
+</section>
+</div>
+<div class="view" id="v-mood" hidden>
+<section class="card" aria-label="Mood">
+ <div class="mhead"><h2>Mood</h2><p id="msum" aria-live="polite"></p></div>
+ <p class="note" style="margin:6px 0 12px">Steer toward a mood. Chords whose measured mood sits closer to it on the valence–arousal map win more often.</p>
+ <div class="chips" id="moods"></div>
+ <div class="grid2">
+  <label class="f"><span class="lb">Mood pull <output id="mpullO"></output></span><input type="range" id="mpull" min="0" max="100"></label>
+  <label class="chk"><input type="checkbox" id="mset" checked> Picking a mood also sets its mode and tempo</label>
+ </div>
+ <div class="mgrid">
+  <div class="fig sq"><svg id="mood" role="img" aria-label="Valence–arousal map of the chords in this take"></svg></div>
+  <div id="insp" aria-live="polite"></div>
+ </div>
+</section>
+<section class="card">
+ <h2>How tension maps to sound</h2>
+ <table class="stack"><thead><tr><th>Level</th><th>Feel</th><th>Chords it reaches for (home key and mode)</th><th>Melody leans on</th></tr></thead><tbody id="lg"></tbody></table>
+</section>
+</div>
+<div class="view" id="v-song" hidden>
+<section class="card" id="blocks" aria-label="Blocks and song">
+ <div class="mhead"><h2>Blocks &amp; song</h2><p id="lstat" class="note" aria-live="polite" style="margin:0"></p></div>
+ <p class="note" style="margin:6px 0 12px">Save the editor as a block: chords, tension lanes, mood, key changes, instruments, everything. Then line blocks up into a song.</p>
+ <div class="saverow"><input id="bname" maxlength="40" aria-label="Block name" placeholder="Block name, e.g. A"><button class="btn pri" id="bsave">Save as new block</button><button class="btn" id="bupd" disabled>Update loaded block</button></div>
+ <div class="lib" id="lib"></div>
+ <h3>Song</h3>
+ <div class="saverow"><input id="sname" maxlength="60" aria-label="Song name"><button class="btn pri" id="splay" disabled>▶ Play song</button><button class="btn" id="srec" hidden disabled>● Record song</button><button class="btn" id="sexp" hidden>Export .json</button><label class="btn file">Import .json<input type="file" id="simp" accept=".json,application/json"></label></div>
+ <div class="saverow"><label class="chk"><input type="checkbox" id="svary"> Vary each repeat (new take, same block)</label><label class="chk"><input type="checkbox" id="sloop"> Loop the song</label></div>
+ <ol class="song" id="song"></ol>
+ <p class="note" id="slen"></p>
+</section>
+</div>
+<div class="view" id="v-sheet" hidden>
+<section class="card" aria-label="Sheet music">
+ <div class="mhead"><h2>Sheet music</h2><p class="note" id="shmsg" aria-live="polite" style="margin:0"></p></div>
+ <div class="grid4">
+  <label class="f">What to write out<select id="shsrc"><option value="take">This take (the editor)</option><option value="song">The whole song</option></select></label>
+  <label class="f">Parts<select id="shparts"><option value="lead">Lead sheet: melody and chords</option><option value="bass">Melody and bass</option><option value="full">Full score: melody, piano, bass</option></select></label>
+  <label class="f">Written for<select id="shtr"><option value="0">Concert pitch (piano, guitar, flute)</option><option value="2">B♭ instruments (trumpet, tenor sax)</option><option value="-3">E♭ instruments (alto, baritone sax)</option></select></label>
+  <label class="chk"><input type="checkbox" id="shlicks" checked> Name the famous licks under the staff</label>
+ </div>
+ <div class="saverow" style="margin-top:12px"><button class="btn pri" id="shpdf">Save PDF</button><button class="btn" id="shsvg">Save SVG</button><button class="btn" id="shabc">Save ABC text</button><button class="btn" id="shcopy">Copy ABC</button></div>
+ <div class="paper" id="score" aria-label="Sheet music"></div>
+ <p class="foot">ABC is a plain-text music format that many notation apps and websites can open. The PDF is letter-sized, laid out one system at a time so no staff gets cut across pages.</p>
+</section>
+</div>
+<div class="view" id="v-atlas" hidden>
+<section class="card">
+ <h2>Mood atlas</h2>
+ <p class="note">Valence runs from −2 (unpleasant) to +2 (pleasant), arousal from −2 (calm) to +2 (agitated), on Russell’s circumplex<a class="ref" href="#src-11">11</a>. Evidence: <span class="ev M">Measured</span> means that chord, scale or move was rated directly in a listening study. <span class="ev">Nearest tested</span> means the score comes from the closest type that was studied. <span class="ev">Jazz convention</span> means how players and teachers describe it; nobody measured it. The numbers place studied findings on one shared scale, so read them as positions, not lab means.</p>
+ <h3>Chords</h3><table class="stack"><thead><tr><th>Chord</th><th>Mood</th><th>Valence / arousal</th><th>Evidence</th><th>Why</th><th>Scale it plays</th></tr></thead><tbody id="tq"></tbody></table>
+ <h3>Scales (what the melody draws on over each chord)</h3><table class="stack"><thead><tr><th>Scale</th><th>Mood</th><th>Evidence</th><th>Why</th></tr></thead><tbody id="ts"></tbody></table>
+ <h3>Home modes</h3><table class="stack"><thead><tr><th>Mode</th><th>Mood</th><th>Valence / arousal</th><th>Evidence</th><th>Why</th></tr></thead><tbody id="tm"></tbody></table>
+ <h3>Root motion between chords</h3><table class="stack"><thead><tr><th>Motion</th><th>Shift</th><th>Evidence</th><th>Why</th></tr></thead><tbody id="tr"></tbody></table>
+ <h3>Key changes</h3><table class="stack"><thead><tr><th>Move</th><th>Mood</th><th>Valence / arousal</th><th>Evidence</th><th>Why</th></tr></thead><tbody id="tk"></tbody></table>
+ <p class="foot">How a take’s mood is estimated: average the chords’ valence and arousal, plus small shifts from root motion. Then 40% of the valence comes from the home mode, and arousal goes up with tempo. Mode carried valence and tempo carried arousal in tempo × mode studies<a class="ref" href="#src-10">10</a>. Mood depends on context, timbre and register too, which this map ignores<a class="ref" href="#src-1">1</a><a class="ref" href="#src-6">6</a>. Treat it as a guide for exploring, not a verdict.</p>
+ <h3>Famous licks the melody quotes</h3><p class="note">With “Famous licks” turned up, the melody plays one of these when one fits the chord and its tension, transposed to the chord. Otherwise it improvises from the chord’s scale.</p><table class="stack"><thead><tr><th>Lick</th><th>Who</th><th>Fits</th><th>Notes</th><th>Feel</th><th>Why it’s famous</th><th>Listen</th></tr></thead><tbody id="tl"></tbody></table>
+ <h3>Sources</h3><ol class="src" id="srcs"></ol>
+</section>
+</div>
+</main>
+
+<script src="js/app.js"></script>
+</body>
+</html>

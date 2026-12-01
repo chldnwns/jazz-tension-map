@@ -1,0 +1,398 @@
+{
+ "app": "jazz-tension-map",
+ "v": 1,
+ "blocks": [
+  {
+   "id": "bmx466jyvqa2m",
+   "name": "Intro",
+   "st": {
+    "key": 0,
+    "mode": "lyd",
+    "bars": 8,
+    "per": 1,
+    "tempo": 104,
+    "swing": 0.64,
+    "dens": 0.55,
+    "crea": 0.4,
+    "lick": 0.6,
+    "mood": "dream",
+    "mpull": 0.5,
+    "seed": 7,
+    "tens": [
+     1,
+     3,
+     4,
+     5,
+     5,
+     4,
+     3,
+     1
+    ],
+    "loop": false,
+    "mod": {
+     "on": true,
+     "move": "up3",
+     "where": "peaks",
+     "home": true,
+     "man": []
+    },
+    "inst": {
+     "p": {
+      "on": 1,
+      "vol": 0.9,
+      "snd": "rhodes",
+      "sty": "rootless",
+      "follow": 1,
+      "tens": [
+       1,
+       3,
+       4,
+       5,
+       5,
+       4,
+       3,
+       1
+      ]
+     },
+     "b": {
+      "on": 1,
+      "vol": 1,
+      "snd": "upright",
+      "sty": "auto",
+      "follow": 1,
+      "tens": [
+       1,
+       3,
+       4,
+       5,
+       5,
+       4,
+       3,
+       1
+      ]
+     },
+     "d": {
+      "on": 1,
+      "vol": 0.7,
+      "sty": "swing",
+      "follow": 1,
+      "tens": [
+       1,
+       3,
+       4,
+       5,
+       5,
+       4,
+       3,
+       1
+      ]
+     },
+     "m": {
+      "on": 1,
+      "vol": 0.75,
+      "snd": "vibes",
+      "sty": "0",
+      "follow": 1,
+      "tens": [
+       1,
+       3,
+       4,
+       5,
+       5,
+       4,
+       3,
+       1
+      ]
+     },
+     "x": {
+      "on": 0,
+      "vol": 0.55,
+      "snd": "ens",
+      "sty": "0",
+      "follow": 1,
+      "tens": [
+       1,
+       3,
+       4,
+       5,
+       5,
+       4,
+       3,
+       1
+      ]
+     }
+    }
+   },
+   "at": 1796097675415
+  },
+  {
+   "id": "bmx466k0kt8rw",
+   "name": "Head",
+   "st": {
+    "key": 0,
+    "mode": "mix",
+    "bars": 8,
+    "per": 1,
+    "tempo": 126,
+    "swing": 0.64,
+    "dens": 0.55,
+    "crea": 0.4,
+    "lick": 0.6,
+    "mood": "blues",
+    "mpull": 0.5,
+    "seed": 647564555,
+    "tens": [
+     1,
+     3,
+     4,
+     5,
+     5,
+     4,
+     3,
+     1
+    ],
+    "loop": false,
+    "mod": {
+     "on": true,
+     "move": "up3",
+     "where": "peaks",
+     "home": true,
+     "man": []
+    },
+    "inst": {
+     "p": {
+      "on": 1,
+      "vol": 0.9,
+      "snd": "rhodes",
+      "sty": "rootless",
+      "follow": 1,
+      "tens": [
+       1,
+       3,
+       4,
+       5,
+       5,
+       4,
+       3,
+       1
+      ]
+     },
+     "b": {
+      "on": 1,
+      "vol": 1,
+      "snd": "upright",
+      "sty": "auto",
+      "follow": 1,
+      "tens": [
+       1,
+       3,
+       4,
+       5,
+       5,
+       4,
+       3,
+       1
+      ]
+     },
+     "d": {
+      "on": 1,
+      "vol": 0.7,
+      "sty": "swing",
+      "follow": 1,
+      "tens": [
+       1,
+       3,
+       4,
+       5,
+       5,
+       4,
+       3,
+       1
+      ]
+     },
+     "m": {
+      "on": 1,
+      "vol": 0.75,
+      "snd": "vibes",
+      "sty": "0",
+      "follow": 1,
+      "tens": [
+       1,
+       3,
+       4,
+       5,
+       5,
+       4,
+       3,
+       1
+      ]
+     },
+     "x": {
+      "on": 0,
+      "vol": 0.55,
+      "snd": "ens",
+      "sty": "0",
+      "follow": 1,
+      "tens": [
+       1,
+       3,
+       4,
+       5,
+       5,
+       4,
+       3,
+       1
+      ]
+     }
+    }
+   },
+   "at": 1796097675476
+  },
+  {
+   "id": "bmx466k2mtt2q",
+   "name": "Bridge",
+   "st": {
+    "key": 0,
+    "mode": "hmin",
+    "bars": 8,
+    "per": 1,
+    "tempo": 168,
+    "swing": 0.64,
+    "dens": 0.55,
+    "crea": 0.4,
+    "lick": 0.6,
+    "mood": "drama",
+    "mpull": 0.5,
+    "seed": 647564555,
+    "tens": [
+     5,
+     4,
+     5,
+     4,
+     3,
+     4,
+     4,
+     0
+    ],
+    "loop": false,
+    "mod": {
+     "on": true,
+     "move": "up3",
+     "where": "peaks",
+     "home": true,
+     "man": []
+    },
+    "inst": {
+     "p": {
+      "on": 1,
+      "vol": 0.9,
+      "snd": "rhodes",
+      "sty": "rootless",
+      "follow": 1,
+      "tens": [
+       1,
+       3,
+       4,
+       5,
+       5,
+       4,
+       3,
+       1
+      ]
+     },
+     "b": {
+      "on": 1,
+      "vol": 1,
+      "snd": "upright",
+      "sty": "auto",
+      "follow": 1,
+      "tens": [
+       1,
+       3,
+       4,
+       5,
+       5,
+       4,
+       3,
+       1
+      ]
+     },
+     "d": {
+      "on": 1,
+      "vol": 0.7,
+      "sty": "swing",
+      "follow": 1,
+      "tens": [
+       1,
+       3,
+       4,
+       5,
+       5,
+       4,
+       3,
+       1
+      ]
+     },
+     "m": {
+      "on": 1,
+      "vol": 0.75,
+      "snd": "vibes",
+      "sty": "0",
+      "follow": 1,
+      "tens": [
+       1,
+       3,
+       4,
+       5,
+       5,
+       4,
+       3,
+       1
+      ]
+     },
+     "x": {
+      "on": 0,
+      "vol": 0.55,
+      "snd": "ens",
+      "sty": "0",
+      "follow": 1,
+      "tens": [
+       1,
+       3,
+       4,
+       5,
+       5,
+       4,
+       3,
+       1
+      ]
+     }
+    }
+   },
+   "at": 1796097675550
+  }
+ ],
+ "song": {
+  "name": "Late Set",
+  "items": [
+   {
+    "id": "bmx466jyvqa2m",
+    "rep": 1
+   },
+   {
+    "id": "bmx466k0kt8rw",
+    "rep": 1
+   },
+   {
+    "id": "bmx466k2mtt2q",
+    "rep": 1
+   },
+   {
+    "id": "bmx466k0kt8rw",
+    "rep": 1
+   }
+  ],
+  "vary": true,
+  "loop": false
+ }
+}

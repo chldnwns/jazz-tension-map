@@ -1,0 +1,26 @@
+X:1
+T:Late Set
+C:Jazz Tension Map
+M:4/4
+L:1/8
+Q:"Swing" 1/4=104
+%%score M B
+V:M clef=treble name="Melody" snm="Mel."
+V:B clef=bass name="Bass" snm="Bs."
+K:C lyd
+[V:M] "^Intro""Cmaj7#11""_3-to-9 arpeggio"e g b d' b g e d | "Bb9"z2 d c- c d3 | "A7b9""_♭9–♯9–♭9 turn"(3^AcA G F E ^C3 | "Ab9#11"z =F2 E F z3 |
+[V:B] C,4 B,,4 | ^A,,2 ^G,,2 =F,,2 E,,2 | A,,2 G,,2 E,, E,, G,,2 | ^G,, G,, F,,2 C,, C,, A,,2 |
+[V:M] "Bb7alt""_Parker 3-to-♭9"D =F ^G B ^A =A G F | [K:Eb lyd] "F13"z2 A2 G z3 | "G9"z2 =B z A2 z A | [K:C lyd] "Cmaj7#11"c2 e2- e2 z2 |
+[V:B] ^A,,2 D,2 ^G,, G,, F,,2 | [K:Eb lyd clef=bass] F,,2 C,,2 A,,2 D,2 | G,,2 D,,2 F,,2 G,,2 | [K:C lyd clef=bass] C,4 ^C,4 |
+[V:M] [Q:1/4=126] [K:C mix] "^Head""Bbmaj7"c3 z z3 d | "G13""_Parker 3-to-♭9"=B d f _a g _g f d | "D13"z3 e _a z2 =B | "G7alt""_♭9–♯9–♭9 turn"(3_aba f _e d =B3 |
+[V:B] [K:C mix clef=bass] B,,4 _A,,4 | G,,2 D,,2 =B,,2 _D,2 | D,2 A,, A,, _G,, G,, D,,2 | G,, G,, F,, F,, =B,, B,, F,,2 |
+[V:M] "Bb7alt"z e z _d _G =B d2 | [K:Eb mix] "F13""_Bebop scale descent"f =e _e =d c B =A G | "G9"z =B =A B A z2 F | [K:C mix] "C13""_Coltrane 1-2-3-5"C D E G F G A c |
+[V:B] B,,2 D,2 _A,, A,, _G,,2 | [K:Eb mix clef=bass] F,,2 C,,2 E,,2 _G,,2 | G,,2 =B,,2 F,,2 D,,2 | [K:C mix clef=bass] C,,4 F,,4 |
+[V:M] [Q:1/4=168] [K:C m] "^Bridge""Bb7alt""_Parker 3-to-♭9"d f a =b _b =a _a f | [K:Eb m] "Eb7b9"z =c' =a a- a z3 | "Db7alt""_♭9–♯9–♭9 turn"(3=d'=e'd' c' =a _a f3 | [K:F# m] "F#7b9"z =g2 z ^a2 z2 |
+[V:B] [K:C m clef=bass] B,, B,, A,, A,, D,,2 B,,2 | [K:Eb m clef=bass] E,,2 B,,2 =G,, G,, =D,,2 | D,, D,, C,2 F,, F,, D,,2 | [K:F# m clef=bass] F,,2 E,,2 C,, C,, G,,2 |
+[V:M] "C#7b9"z d'3 z d' b z | "F#7b9"^a a2 z =g z3 | "G13b9""_♭9–♯9–♭9 turn"(3g^ag =f e d B3 | [K:C m] "Cm(maj9)"z c2 z e3 z |
+[V:B] C,2 =F,,2 G,,2 =G,,2 | F,, F,, E,,2 C,,2 D,,2 | =G,, G,, =F,,2 B,, B,, B,,2 | [K:C m clef=bass] C,4 G,,4 |
+[V:M] [Q:1/4=126] [K:C mix] "^Head""Bbmaj7"c3 z z3 d | "G13""_Parker 3-to-♭9"=B d f _a g _g f d | "D13"z3 e _a z2 =B | "G7alt""_♭9–♯9–♭9 turn"(3_aba f _e d =B3 |
+[V:B] [K:C mix clef=bass] B,,4 _A,,4 | G,,2 D,,2 =B,,2 _D,2 | D,2 A,, A,, _G,, G,, D,,2 | G,, G,, F,, F,, =B,, B,, F,,2 |
+[V:M] "Bb7alt"z e z _d _G =B d2 | [K:Eb mix] "F13""_Bebop scale descent"f =e _e =d c B =A G | "G9"z =B =A B A z2 F | [K:C mix] "C13""_Coltrane 1-2-3-5"C D E G F G A c |]
+[V:B] B,,2 D,2 _A,, A,, _G,,2 | [K:Eb mix clef=bass] F,,2 C,,2 E,,2 _G,,2 | G,,2 =B,,2 F,,2 D,,2 | [K:C mix clef=bass] C,,4 F,,4 |]
