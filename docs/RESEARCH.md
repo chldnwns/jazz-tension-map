@@ -2,6 +2,26 @@
 
 Jazz Tension Map tags every chord, scale, home mode, root motion and key change with a mood. Each tag also gets a position on Russell's valence × arousal circumplex: valence runs from −2 (unpleasant) to +2 (pleasant), arousal from −2 (calm) to +2 (agitated).
 
+## Tension from geometry
+
+By default a chord's tension comes from geometry rather than labels. Each note is a vector on the circle of fifths, and the chord's tension is the area of the polygon its notes span, as a share of the circle:
+
+| Level | Area of the circle | Examples (on C) |
+|---|---|---|
+| 0 Home | under 17% | C, Cm, Cm7, C7sus4 |
+| 1 Glow | 17–26% | C6/9, Cmaj7, C9sus4 |
+| 2 Lift | 26–36% | Cmaj9, Cm9, Cm11 |
+| 3 Pull | 36–46% | C7, C9, C13, Cm7♭5, Caug |
+| 4 Bite | 46–60% | Cm(maj7), C7♯9 |
+| 5 Burn | 60% and up | C°7, C7♭9, C9♯11, C13♭9 |
+
+Why this works:
+- Spread on the circle of fifths is the standard measure of how diatonic, or how chromatic, a set of notes is. In Fourier terms it is the 5th coefficient, the "diatonicity" of Quinn, Amiot and Yust (source 26).
+- Evenly spaced chords (augmented, diminished) take the largest area for their size. Listeners hear them as tense and unstable (source 29).
+- Chords treated as geometric objects follow Tymoczko (source 27).
+
+The thresholds were set so the levels line up with the earlier listening-based labels. A chord's mood tag still comes from its base type.
+
 ## Evidence levels
 
 | Label | Meaning |
@@ -44,6 +64,12 @@ The numbers place findings from different studies on one shared scale, so read t
 11. Russell's (1980) circumplex, as described in Hunter & Schellenberg (2010). https://sites.utm.utoronto.ca/sites/sites.utm.utoronto.ca.glenn_website/files/download/HunterSchellenberg2010.pdf
 13. Chord-progression rating study (novice vs. experienced listeners). https://par.nsf.gov//servlets/purl/10532010
 14. Huron, D. (2006). *Sweet Anticipation: Music and the Psychology of Expectation.* MIT Press.
+
+### Mathematical music theory
+26. Yust, J. (2021). *Fourier methods for computational analysis of enharmonicism and other harmonic properties*, building on Quinn and Amiot. https://math-musique.pages.math.unistra.fr/biblioth%C3%A8que/2021%20-%20YUST%20-%20Fourier%20Methods%20for%20Computational%20Analysis%20of%20Enharmonicism%20and%20other%20Harmonic%20Properties.pdf
+27. Tymoczko, D. (2006). *The geometry of musical chords.* Science 313, 72–74. https://collaborate.princeton.edu/en/publications/the-geometry-of-musical-chords/
+28. *Interval vector*, Open Music Theory for the 21st Century. https://musictheory.pugetsound.edu/mt21c/IntervalVector.html
+29. Cook, N. D. & Fujisawa, T. X. (2006). *The psychophysics of harmony perception: harmony is a three-tone phenomenon.* Empirical Musicology Review. https://kb.osu.edu/server/api/core/bitstreams/6f502052-0866-5c85-bc6a-341e75d04d34/content
 
 ### Jazz pedagogy and licks
 12. Chord-scale theory: Open Music Theory (https://viva.pressbooks.pub/openmusictheory/chapter/chord-scale-theory/); modes: Maricopa open text (https://open.maricopa.edu/mtc130/?p=212); jazz scales: Skoove (https://www.skoove.com/blog/jazz-scales)

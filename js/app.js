@@ -1,9 +1,10 @@
 /*
  * Jazz Tension Map
- * This is a browser jazz generator driven by tension curves and mood research.
- * Sections: data (chords, moods, licks, sources) -> key changes -> harmony engine ->
- * arrangement (build) -> mood analysis -> state/blocks -> audio + scheduler ->
- * drawing -> rendering -> library/song -> sheet music (ABC) -> controls -> start-up.
+ * A browser jazz generator: chords are built from note vectors on the circle of fifths,
+ * and the polygon area they span sets the tension.
+ * Sections: data -> chord geometry -> instruments -> key changes -> harmony engine ->
+ * arrangement (build) -> mood analysis -> state/blocks -> audio + scheduler -> drawing ->
+ * rendering -> library/song -> sheet music (ABC) -> geometry panel -> views -> controls.
  */
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
 {
@@ -37,6 +38,10 @@ const SRC={1:['Lahdelma & Eerola 2016a','Single chords convey distinct emotional
  22:['JazzGuitar.be: Charlie Parker licks, patterns and clichés','Includes the 3-to-♭9 leap and diminished arpeggios on dominants.','https://www.jazzguitar.be/blog/charlie-parker/'],
  23:['JazzGuitar.be: Pattern 3 – short ii-V','The ♭9–♯9–♭9 triplet bebop motif.','https://www.jazzguitar.be/courses/lessons/pattern-3-short-ii-v-or-short-minor-ii-v/'],
  24:['Peter Spitzer: Charlie Parker solo notes','Notes on Parker running a chord from 3 to ♭9 and his ♭9–♯9 device.','https://peterspitzer.blogspot.com/2011/?m=1'],
+ 26:['Yust 2021, after Quinn and Amiot','Fourier methods on pitch-class sets: spread on the circle of fifths, measured by the 5th Fourier coefficient, is a standard measure of diatonicity.','https://math-musique.pages.math.unistra.fr/biblioth%C3%A8que/2021%20-%20YUST%20-%20Fourier%20Methods%20for%20Computational%20Analysis%20of%20Enharmonicism%20and%20other%20Harmonic%20Properties.pdf'],
+ 27:['Tymoczko 2006','The geometry of musical chords. Science 313, 72–74.','https://collaborate.princeton.edu/en/publications/the-geometry-of-musical-chords/'],
+ 28:['Interval vector (Open Music Theory for the 21st Century)','Counting the interval classes between every pair of notes in a chord.','https://musictheory.pugetsound.edu/mt21c/IntervalVector.html'],
+ 29:['Cook & Fujisawa 2006','The psychophysics of harmony perception: evenly spaced three-note chords (augmented, diminished) sound tense and unstable.','https://kb.osu.edu/server/api/core/bitstreams/6f502052-0866-5c85-bc6a-341e75d04d34/content'],
  25:['Titlebaum: Enclosures','Book chapter on enclosures as used by Charlie Parker and Dizzy Gillespie.','https://www.taylorfrancis.com/chapters/mono/10.4324/9780367854751-8/enclosures-mike-titlebaum']};
 const Q={
  maj7:{s:'maj7',v:[4,7,11,14],ct:[0,4,7,11],col:[2,9],out:[6]},
@@ -151,6 +156,46 @@ function pickLick(c,t,R,last,i,n,bpc){const cs=LICKS.filter(l=>{const ns=lkN(l,c
 const SHAPES={Arch:(i,N)=>Math.round(5*Math.sin(Math.PI*(i+.5)/N)),Climb:(i,N)=>i===N-1?0:Math.round(5*i/Math.max(1,N-2)),
  Wave:(i,N)=>Math.round(2.5-2.5*Math.cos(i/N*Math.PI*4)),Breathing:i=>[1,2,4,0][i%4],
  Calm:(i,N,R)=>Math.floor(R()*3),Storm:(i,N,R)=>i===N-1?0:3+Math.floor(R()*3)};
+/* ---------- chord geometry: notes as vectors on the circle of fifths ---------- */
+const F5=pc=>((pc*7)%12+12)%12;                       /* position on the circle of fifths */
+const pAng=pc=>2*Math.PI*F5(pc)/12;
+const uniq=a=>[...new Set(a.map(p=>((p%12)+12)%12))];
+function geoArea(pcs){const a=uniq(pcs).map(pAng).sort((x,y)=>x-y);if(a.length<3)return 0;let s=0;
+ for(let i=0;i<a.length;i++)s+=Math.sin((i+1<a.length?a[i+1]:a[0]+2*Math.PI)-a[i]);return .5*s/Math.PI}   /* polygon area ÷ circle area */
+const GB=[0,.17,.26,.36,.46,.6,.85];                   /* area thresholds for levels 0–5 */
+function geoLevel(A){for(let k=0;k<6;k++)if(A<GB[k+1]||k===5)return cl(k+(A-GB[k])/(GB[k+1]-GB[k])-.5,-.5,5.9)}
+const geoLv=A=>cl(Math.round(geoLevel(A)),0,5);
+function icVec(pcs){const p=uniq(pcs),v=[0,0,0,0,0,0];for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){const d=Math.abs(p[i]-p[j])%12,ic=Math.min(d,12-d);if(ic)v[ic-1]++}return v}
+function spread(pcs){const p=uniq(pcs);let x=0,y=0;p.forEach(q=>{x+=Math.sin(pAng(q));y+=Math.cos(pAng(q))});return p.length?Math.hypot(x,y)/p.length:0}
+function chordSuffix(iv){const h=n=>iv.includes(n),M3=h(4),m3=h(3)&&!M3,sus=!M3&&!m3&&h(5);
+ const alt=[],add=x=>alt.push(x);
+ if(m3&&h(6)&&h(9)&&!h(10)&&!h(7)){[2,5,8,11].forEach(x=>{if(h(x))add({2:'9',5:'11',8:'♭13',11:'maj7'}[x])});return'°7'+(alt.length?'('+alt.join(',')+')':'')}
+ if(m3&&h(6)&&h(10)&&!h(7)){[[2,'9'],[5,'11'],[8,'♭13']].forEach(([x,s])=>{if(h(x))add(s)});return'm7♭5'+(alt.length?'('+alt.join(',')+')':'')}
+ const sev=h(11)?'maj':h(10)?'dom':null,six=!sev&&h(9);
+ let num='';if(sev){num=h(9)?'13':(h(5)&&m3)?'11':h(2)?'9':'7'}
+ if(h(1))add('♭9');if(h(3)&&M3)add('♯9');if(h(6)&&(sev||M3)&&h(7)||h(6)&&sev&&!h(7)&&M3)add('♯11');
+ if(h(8)&&sev)add('♭13');if(h(8)&&!sev&&!h(7)&&M3)add('♯5');if(num==='13'&&!h(2)&&!alt.length){}
+ if(h(6)&&m3&&!h(7)&&!sev&&!h(9))add('♭5');
+ let s;
+ if(six)s=(m3?'m':'')+(h(2)?'6/9':'6');
+ else if(!sev)s=(m3?'m':'')+(h(2)?(m3?'(add9)':'add9'):'');
+ else if(sev==='maj')s=m3?`m(maj${num==='7'?'7':num})`:'maj'+num;
+ else s=(m3?'m':'')+num;
+ if(sus)s+='sus4';
+ if(!sev&&!six&&M3&&h(8)&&!h(7)){s='aug'+(h(2)?'(add9)':'');const k=alt.indexOf('♯5');if(k>=0)alt.splice(k,1)}
+ return s+alt.join('')}
+/* extension tones each base chord may take, and its note-by-note variants */
+function extsFor(q){const Qq=Q[q],ct=Qq.ct;let e=[...Qq.col,...Qq.out];if(Qq.d&&ct.includes(4))e=e.concat([1,2,3,6,8,9]);
+ e=uniq(e).filter(x=>!ct.includes(x)&&!(x===5&&ct.includes(4))&&!(x===1&&!Qq.d&&q!=='dim')&&!(x===11&&ct.includes(10))&&!(x===10&&ct.includes(11))&&!(x===4&&ct.includes(3))&&!(x===3&&ct.includes(4)&&!Qq.d));return e}
+const VCACHE={};
+function variants(q){if(VCACHE[q])return VCACHE[q];const ct=Q[q].ct,e=extsFor(q),out=[[]];
+ const ok=a=>a.every((x,i)=>a.every((y,j)=>i>=j||Math.abs(x-y)!==1));
+ for(let i=0;i<e.length;i++){out.push([e[i]]);for(let j=i+1;j<e.length;j++){if(!ok([e[i],e[j]]))continue;out.push([e[i],e[j]]);
+  for(let k=j+1;k<e.length;k++)if(Q[q].d&&ok([e[i],e[j],e[k]]))out.push([e[i],e[j],e[k]])}}
+ return VCACHE[q]=out.map(ex=>{const iv=uniq([...ct,...ex]).sort((a,b)=>a-b),A=geoArea(iv);return{ex,iv,A,gl:geoLevel(A),suf:chordSuffix(iv)}})}
+function voicingIv(iv){let v=iv.filter(x=>x!==0);if(v.length>4&&v.includes(7))v=v.filter(x=>x!==7);while(v.length>5)v.pop();
+ const g=x=>[3,4,5].includes(x)?0:[10,11,9].includes(x)?1:2;return v.sort((a,b)=>g(a)-g(b)||a-b)}
+function nearestQ(iv){let best='maj7',bs=-1;for(const q of Object.keys(Q)){const ct=Q[q].ct,hit=ct.filter(x=>iv.includes(x)).length,s=hit*2-ct.length-(ct.includes(4)!==iv.includes(4)?3:0);if(s>bs){bs=s;best=q}}return best}
 /* ---------- instruments ---------- */
 const INS={
  p:{n:'Piano',snd:[['rhodes','Rhodes'],['grand','Acoustic'],['organ','Organ']],sty:[['rootless','Rootless voicings'],['shells','Shells (3rd and 7th)'],['big','Big (doubled top)']],d:'Low tension: long, soft held chords. Middle: Charleston comping. High: pushed stabs, with an extra altered note on top.'},
@@ -162,7 +207,7 @@ const IK=['p','b','d','m','x'];
 const defInst=()=>({p:{on:1,vol:.9,snd:'rhodes',sty:'rootless',follow:1,tens:[]},b:{on:1,vol:1,snd:'upright',sty:'auto',follow:1,tens:[]},d:{on:1,vol:.7,sty:'swing',follow:1,tens:[]},m:{on:1,vol:.75,snd:'vibes',sty:'0',follow:1,tens:[]},x:{on:0,vol:.55,snd:'ens',sty:'0',follow:1,tens:[]}});
 const TI=(k,i)=>{const I=S.inst[k];return I.follow?(S.tens[i]??0):(I.tens[i]??S.tens[i]??0)};
 const effSwing=()=>['bossa','funk'].includes(S.inst.d.sty)?.5:S.swing;
-const S={lick:.6,key:0,mode:'ion',bars:8,per:1,tempo:132,swing:.64,dens:.55,crea:.4,seed:7,tens:[],loop:false,L:32,mood:'none',mpull:.5,
+const S={engine:'geo',pins:{},lick:.6,key:0,mode:'ion',bars:8,per:1,tempo:132,swing:.64,dens:.55,crea:.4,seed:7,tens:[],loop:false,L:32,mood:'none',mpull:.5,
  mod:{on:false,move:'up3',where:'peaks',home:true,man:new Set()},inst:defInst()};
 let chords=[],keys=[],events=[],cps=new Set(),cur=-1,sel=0;
 const N=()=>S.bars*S.per,same=(a,b)=>a.pc===b.pc&&a.mode===b.mode,KN=k=>NN[k.pc]+MODES[k.mode][1];
@@ -195,25 +240,27 @@ function pivot(k){const r=MODES[k.mode][2]==='maj'?[[2,'m7',2,'ii'],[7,'sus',2,'
 /* ---------- harmony ---------- */
 function genCore(){const n=N(),R=rng(S.seed);keys=keysFor(n,R);chords=[];let p=null;const T=MOODS[S.mood];
  for(let i=0;i<n;i++){const t=S.tens[i],k=keys[i],nk=keys[i+1];
-  const cs=(nk&&!same(nk,k)&&t>=2)?pivot(nk):poolFor(k.mode).map(c=>({off:c[0],q:c[1],lv:c[2],rn:c[3],k}));
+  const pin=S.pins[i];if(pin){const q=nearestQ(pin.iv),A=geoArea(pin.iv);p={root:pin.root,q,rn:'pinned',k,iv:pin.iv,ex:pin.iv.filter(x=>!Q[q].ct.includes(x)),A,gl:geoLevel(A),suf:chordSuffix(pin.iv),pin:1,t};p.sym=NN[p.root]+p.suf;p.vi=voicingIv(pin.iv);chords.push(p);continue}
+  const base=(nk&&!same(nk,k)&&t>=2)?pivot(nk):poolFor(k.mode).map(c=>({off:c[0],q:c[1],lv:c[2],rn:c[3],k}));
+  const cs=S.engine==='geo'?base.flatMap(c=>variants(c.q).map(v=>({...c,...v,lv:v.gl}))):base;
   let best=null,bs=1e9;
-  for(const c of cs){const root=(c.k.pc+c.off)%12;let s=Math.abs(c.lv-t)*6+R()*7*S.crea;
+  for(const c of cs){const root=(c.k.pc+c.off)%12;let s=Math.abs(c.lv-t)*6+R()*7*S.crea+(c.ex?c.ex.length*.35:0);
    if(p){const iv=(root-p.root+12)%12;if(Q[p.q].d)s+=iv===5?-5:iv===11?-3:3;else{if(iv===5)s-=2;if(iv===0)s+=p.q===c.q?9:2}}
    const nt=S.tens[i+1];if(Q[c.q].d&&nt!==undefined&&nt<t-1)s-=2;
    if((i===n-1||i===0)&&t<=1&&c.off===0&&!c.piv)s-=3;
    if(T){const m=QM[c.q];s+=S.mpull*6*Math.hypot(m[1]-T[1],m[2]-T[2])}
    if(s<bs){bs=s;best={...c,root}}}
-  best.t=t;best.sym=NN[best.root]+Q[best.q].s;chords.push(best);p=best}
+  best.t=t;if(S.engine==='geo'){best.sym=NN[best.root]+best.suf;best.vi=voicingIv(best.iv)}else{best.iv=uniq([...Q[best.q].ct,...Q[best.q].v]).sort((a,b)=>a-b);best.ex=[];best.A=geoArea(best.iv);best.gl=geoLevel(best.A);best.sym=NN[best.root]+Q[best.q].s}chords.push(best);p=best}
  if(sel>=n)sel=0;build()}
 function gen(){genCore();render();if(playing&&prog&&prog.mode==='take'){prog.segs[0]=takeSeg();resync()}sheetSoon()}
-function voice(c,pv){const pcs=Q[c.q].v.map(x=>(c.root+x)%12);let best=null,bs=1e9;
+function voice(c,pv){const pcs=(c.vi||Q[c.q].v).map(x=>(c.root+x)%12);let best=null,bs=1e9;
  for(let r=0;r<pcs.length;r++)for(let base=50;base<=61;base++){if(base%12!==pcs[r])continue;const nt=[base];
   for(let j=1;j<pcs.length;j++){let m=nt[j-1]+1;while(m%12!==pcs[(r+j)%pcs.length])m++;nt.push(m)}
-  if(nt[nt.length-1]>77)continue;
-  const s=pv?nt.reduce((a,m,j)=>a+Math.abs(m-pv[j]),0):Math.abs(nt[0]+nt[nt.length-1]-122);
+  if(nt[nt.length-1]>79)continue;
+  const s=pv?nt.reduce((a,m)=>a+Math.min(...pv.map(x=>Math.abs(m-x))),0)+pv.reduce((a,x)=>a+Math.min(...nt.map(m=>Math.abs(m-x))),0)*.5:Math.abs(nt[0]+nt[nt.length-1]-122);
   if(s<bs){bs=s;best=nt}}
  return best||pcs.map(x=>60+x)}
-function melNote(c,t,prev,R,reg){const q=Q[c.q];
+function melNote(c,t,prev,R,reg){const Q0=Q[c.q],q={ct:Q0.ct,col:uniq([...Q0.col,...(c.ex||[])]),out:Q0.out};
  if(t===5&&R()<.3)return cl(prev+(R()<.5?1:-1),62+reg,88+reg);
  let p=t===0?[0,q.ct[1],q.ct[2]]:t===1?[...q.ct,q.col[0]]:t===2?[...q.ct,...q.col]:t===3?[...q.col,...q.col,q.ct[1],q.ct[3]??q.ct[2]]:t===4?[...q.col,...q.out,q.ct[1]]:[...q.out,...q.col];
  const set=new Set(p.filter(x=>x!==undefined).map(x=>(c.root+x)%12)),cand=[];
@@ -292,11 +339,12 @@ function takeMood(){let v=0,a=0;const n=chords.length;
 /* ---------- state snapshots ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
 function snap(){return{key:S.key,mode:S.mode,bars:S.bars,per:S.per,tempo:S.tempo,swing:S.swing,dens:S.dens,crea:S.crea,lick:S.lick,mood:S.mood,mpull:S.mpull,seed:S.seed,tens:S.tens.slice(),loop:S.loop,
- mod:{on:S.mod.on,move:S.mod.move,where:S.mod.where,home:S.mod.home,man:[...S.mod.man]},inst:clone(S.inst)}}
+ mod:{on:S.mod.on,move:S.mod.move,where:S.mod.where,home:S.mod.home,man:[...S.mod.man]},inst:clone(S.inst),engine:S.engine,pins:clone(S.pins)}}
 function apply(o){o=o&&typeof o==='object'?o:{};const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?cl(v,a,b):d;
  S.key=num(o.key,0,11,0)|0;S.mode=MODES[o.mode]?o.mode:'ion';S.bars=[4,8,12,16].includes(o.bars)?o.bars:8;S.per=o.per===2?2:1;
  S.tempo=num(o.tempo,60,240,132);S.swing=num(o.swing,.5,.75,.64);S.dens=num(o.dens,.1,.95,.55);S.crea=num(o.crea,0,1,.4);S.lick=num(o.lick,0,1,.6);
- S.mood=(MOODS[o.mood]||o.mood==='none')?o.mood:'none';S.mpull=num(o.mpull,0,1,.5);S.seed=num(o.seed,-2e9,2e9,7)|0;S.loop=!!o.loop;
+ S.mood=(MOODS[o.mood]||o.mood==='none')?o.mood:'none';S.mpull=num(o.mpull,0,1,.5);S.seed=num(o.seed,-2e9,2e9,7)|0;S.loop=!!o.loop;S.engine=o.engine==='label'?'label':'geo';
+ S.pins={};if(o.pins&&typeof o.pins==='object')Object.entries(o.pins).forEach(([i,v])=>{const k=+i;if(Number.isInteger(k)&&k>=0&&k<S.bars*S.per&&v&&Number.isInteger(v.root)&&v.root>=0&&v.root<12&&Array.isArray(v.iv)){const iv=uniq(v.iv.filter(Number.isInteger));if(iv.includes(0)&&iv.length>=3&&iv.length<=7)S.pins[k]={root:v.root,iv:iv.sort((a,b)=>a-b)}}});
  const n=S.bars*S.per,lane=a=>Array.from({length:n},(_,i)=>Array.isArray(a)?num(a[i],0,5,0)|0:0);S.tens=lane(o.tens);
  const m=o.mod||{};S.mod={on:!!m.on,move:MOVES[m.move]?m.move:'up3',where:['peaks','2','4','man'].includes(m.where)?m.where:'peaks',home:m.home!==false,man:new Set((Array.isArray(m.man)?m.man:[]).filter(x=>Number.isInteger(x)&&x>0&&x<n))};
  const d=defInst();IK.forEach(k=>{const s=(o.inst||{})[k]||{},D=d[k];if(s.on!==undefined)D.on=s.on?1:0;D.vol=num(s.vol,0,1,D.vol);
@@ -397,6 +445,7 @@ function draw(){const W=svg.clientWidth,H=svg.clientHeight,n=S.tens.length;if(!W
  const P=v=>v.map((t,i)=>[((i+.5)*cw).toFixed(1),(H-(t+1)*u-4).toFixed(1)]),pts=P(vals);
  if(laneK!=='h')h+=`<polyline points="${P(S.tens).map(p=>p.join(',')).join(' ')}" class="ghost"/>`;
  h+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" class="cv"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" class="dot"/>`).join('');
+ if(laneK==='h')chords.forEach((c,i)=>{if(c.gl===undefined)return;const y=H-(cl(c.gl,-.5,5.5)+.5)*u-4,x=(i+.5)*cw;h+=`<path d="M${x-7} ${y}h14" class="meas"/>${c.pin?`<circle cx="${x}" cy="${y}" r="5" class="pinm"/>`:''}`});
  svg.innerHTML=h}
 function drawMood(){const W=msv.clientWidth,H=msv.clientHeight;if(!W||!chords.length)return;const pd=30,sx=v=>W/2+v/2*(W/2-pd),sy=a=>H/2-a/2*(H/2-pd);
  let h=`<line x1="${pd}" x2="${W-pd}" y1="${H/2}" y2="${H/2}" class="ax"/><line x1="${W/2}" x2="${W/2}" y1="${pd}" y2="${H-pd}" class="ax"/>`;
@@ -423,7 +472,7 @@ const end=()=>{if(drag){drag=false;gen();laneUI()}};svg.addEventListener('pointe
 
 /* ---------- rendering ---------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function hl(){document.querySelectorAll('.ch').forEach((b,i)=>{b.classList.toggle('on',i===cur);b.classList.toggle('sel',i===sel)});draw();drawMood();insp();
+function hl(){document.querySelectorAll('.ch').forEach((b,i)=>{b.classList.toggle('on',i===cur);b.classList.toggle('sel',i===sel)});draw();drawMood();insp();if(gm==='sel')drawGeo();
  const c=chords[cur],nw=$('#now');
  if(c){nw.querySelector('b').textContent=c.sym;nw.querySelector('span').textContent=`${c.t} · ${LV[c.t].n} · ${QM[c.q][0]}${c.lick?' · ♪ '+c.lick.n:''} — key of ${KN(keys[cur])}`}
  else if(!playing){nw.querySelector('b').textContent='';nw.querySelector('span').textContent='Press play, or click any chord to hear it'}}
@@ -436,26 +485,29 @@ function insp(){const c=chords[sel];if(!c)return;const m=QM[c.q],sc=SC[m[6]],mi=
  <dt>Scale</dt><dd><strong>${sc[0]}</strong>: ${notes}. <strong>${sc[2]}</strong> — ${sc[5]} ${evb(sc[3])}${refs(sc[4])}</dd>
  <dt>Motion in</dt><dd><strong>${mo[0]}</strong>${sel===0?' (from the loop’s last chord)':''} — ${mo[1]} ${evb(mo[2])}${refs(mo[3])}${mvtxt}</dd>
  <dt>Lick</dt><dd>${c.lick?`<strong>${c.lick.n}</strong> — ${c.lick.who}. Notes: ${c.lkn.map(x=>NN[((c.root+x[0])%12+12)%12]).join(' ')}. ${c.lick.why} Feel: ${c.lick.feel}.${refs(c.lick.src)}`:`No famous lick starts here. The melody improvises from ${sc[0]}, or carries on a lick from the chord before.`}</dd>
+ <dt>Geometry</dt><dd>Notes ${uniq(c.iv.map(x=>c.root+x)).map(x=>NN[x]).join(' ')} cover <strong>${Math.round(c.A*100)}%</strong> of the circle of fifths, which is tension ${geoLevel(c.A).toFixed(1)} (${LV[geoLv(c.A)].n}). The lane asked for ${c.t} (${LV[c.t].n}). Interval vector ⟨${icVec(c.iv).join(' ')}⟩.${refs([26,29])}</dd>
  <dt>Band tension</dt><dd>${band}</dd>
  <dt>Home mode</dt><dd><strong>${MODES[k.mode][0]}</strong>: ${MODES[k.mode][6]} — ${MODES[k.mode][11]} ${evb(MODES[k.mode][9])}${refs(MODES[k.mode][10])}</dd></dl>
  <p class="foot">Click any chord to inspect it. While playing, this follows the band.</p>`}
 function render(){const n=chords.length;$('#lane').style.setProperty('--n',n);
  $('#bars').innerHTML=chords.map((c,i)=>`<span>${i%S.per===0?'Bar '+(i/S.per+1):''}</span>`).join('');
- $('#chs').innerHTML=chords.map((c,i)=>{const m=QM[c.q];return`<button class="ch${i===cur?' on':''}${i===sel?' sel':''}" data-i="${i}" aria-label="Chord ${i+1}: ${c.sym}, tension ${c.t} ${LV[c.t].n}, mood ${m[0]}"><small>${c.rn}</small><b>${c.sym}</b><i style="--c:${LV[c.t].c}">${c.t} · ${LV[c.t].n}</i><em>${m[0]}</em><small>${SC[m[6]][0]}</small>${c.lick?`<small class="lk">♪ ${c.lick.n}</small>`:''}</button>`}).join('');
+ $('#chs').innerHTML=chords.map((c,i)=>{const m=QM[c.q];return`<button class="ch${i===cur?' on':''}${i===sel?' sel':''}" data-i="${i}" aria-label="Chord ${i+1}: ${c.sym}, tension ${c.t} ${LV[c.t].n}, mood ${m[0]}"><small>${c.rn}</small><b>${c.sym}</b><i style="--c:${LV[c.t].c}">${c.t} · ${LV[c.t].n}</i><em>${m[0]}</em><span class="am" title="Area ${Math.round(c.A*100)}% of the circle"><span style="width:${Math.round(Math.min(1,c.A/.85)*100)}%;background:${LV[geoLv(c.A)].c}"></span></span><small>${c.pin?'Pinned · ':''}area ${Math.round(c.A*100)}%</small><small>${SC[m[6]][0]}</small>${c.lick?`<small class="lk">♪ ${c.lick.n}</small>`:''}</button>`}).join('');
  const man=S.mod.on&&S.mod.where==='man';$('#ks').classList.toggle('man',man);
  $('#ks').innerHTML=keys.map((k,i)=>{const ch=i===0||cps.has(i);return`<button class="k${ch&&i?' chg':''}" data-i="${i}" ${man&&i?`aria-pressed="${cps.has(i)}" aria-label="Key change before chord ${i+1}"`:'disabled'}>${ch?KN(k):''}</button>`}).join('');
  const pth=[KN(keys[0]),...[...cps].sort((a,b)=>a-b).map(i=>KN(keys[i]))],mm=MOVES[S.mod.move];
  $('#path').textContent=!S.mod.on?'Staying in one key':pth.length>1?pth.join(' → '):'No change points yet';
  $('#mx').innerHTML=!S.mod.on?'Turn key changes on, or press Discover to try one.':(pth.length>1?`<strong>${mm[0]}</strong> — ${mm[2]} Mood: <strong>${mm[3]}</strong>. ${mm[8]} ${evb(mm[6])}${refs(mm[7])}`:S.mod.where==='peaks'?'Peaks need a column at Bite or Burn followed by a lower one. Raise a column to 4 or 5.':'Click the key row under the chords to add changes.');
  const tk=takeMood();$('#msum').innerHTML=`This take reads as <b>${tk.nm}</b> · valence ${sg(tk.v)}, arousal ${sg(tk.a)}`;
- laneUI();instStatus();draw();drawMood();insp();legend()}
+ laneUI();instStatus();draw();drawMood();insp();legend();drawGeo()}
 function laneUI(){document.querySelectorAll('[data-lane]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lane===laneK));
  const f=$('#follow'),hint=$('#kh');
  if(laneK==='h'){f.hidden=true;hint.textContent=S.mod.on&&S.mod.where==='man'?'Click the key row under a chord to start a new key there. Click again to remove it.':'Harmony lane: drag to set how tense each chord is. Pick an instrument tab to give that player its own tension.'}
  else{const I=S.inst[laneK];f.hidden=false;f.textContent=I.follow?'Following harmony':'Follow harmony again';f.disabled=!!I.follow;
   hint.textContent=`${INS[laneK].n} lane${I.on?'':' (instrument is off)'}: ${I.follow?'copying the harmony lane (dashed). Drag to give it its own shape.':'its own shape; the dashed line is the harmony lane.'}`}}
-function legend(){const P=poolFor(S.mode);
- $('#lg').innerHTML=LV.map((l,i)=>`<tr><td><span class="sw" style="--c:${l.c}"></span>${i} · ${l.n}</td><td>${FEEL[i]}</td><td>${P.filter(c=>c[2]===i).map(c=>`${NN[(S.key+c[0])%12]+Q[c[1]].s} <small>${c[3]} · ${QM[c[1]][0]}</small>`).join(', ')}</td><td>${MEL[i]}</td></tr>`).join('')}
+function legend(){const P=poolFor(S.mode),G=S.engine==='geo';
+ const items=G?P.flatMap(c=>variants(c[1]).map(v=>({nm:NN[(S.key+c[0])%12]+v.suf,lv:geoLv(v.A),A:v.A,rn:c[3]}))):P.map(c=>({nm:NN[(S.key+c[0])%12]+Q[c[1]].s,lv:c[2],rn:c[3]+' · '+QM[c[1]][0]}));
+ $('#lg').innerHTML=LV.map((l,i)=>{const its=items.filter(x=>x.lv===i);const seen=new Set(),sh=its.filter(x=>!seen.has(x.nm)&&seen.add(x.nm));const lim=sh.slice(0,G?10:99);
+  return`<tr><td><span class="sw" style="--c:${l.c}"></span>${i} · ${l.n}${G?`<br><small>area ${Math.round(GB[i]*100)}–${Math.round(GB[i+1]*100)}%</small>`:''}</td><td>${FEEL[i]}</td><td>${lim.map(x=>`${x.nm} <small>${x.rn}${G?' · '+Math.round(x.A*100)+'%':''}</small>`).join(', ')}${sh.length>lim.length?` <small>and ${sh.length-lim.length} more</small>`:''}</td><td>${MEL[i]}</td></tr>`}).join('')}
 function renderInst(){$('#inst').innerHTML=IK.map(k=>{const D=INS[k],I=S.inst[k],lab=k==='d'?'Style':k==='p'?'Voicing':k==='b'?'Style':'Register';
  return`<div class="ip" data-k="${k}"><div class="iph"><h3>${D.n}</h3><button class="btn sm" data-a="on" aria-pressed="${!!I.on}">${I.on?'On':'Off'}</button></div>
  <label class="f"><span class="lb">Volume <output>${Math.round(I.vol*100)}%</output></span><input type="range" min="0" max="100" value="${Math.round(I.vol*100)}" data-a="vol"></label>
@@ -474,7 +526,7 @@ function atlas(){
  $('#tk').innerHTML=Object.entries(MOVES).filter(([k])=>k!=='rand').map(([,m])=>`<tr><td>${m[0]}</td><td>${m[3]}</td><td class="n">${sg(m[4])} / ${sg(m[5])}</td><td>${evb(m[6])}</td><td>${m[8]}${refs(m[7])}</td></tr>`).join('');
  legendLicks();
  $('#srcs').innerHTML=Object.entries(SRC).map(([n,s])=>`<li id="src-${n}"><a href="${s[2]}">${s[0]}</a> — ${s[1]}${s[3]?' Also: '+s[3].map(x=>`<a href="${x[1]}">${x[0]}</a>`).join(', ')+'.':''}</li>`).join('')}
-function syncUI(){$('#key').value=S.key;$('#mode').value=S.mode;$('#bars').value=S.bars;$('#per').value=S.per;
+function syncUI(){$('#engine').value=S.engine;$('#key').value=S.key;$('#mode').value=S.mode;$('#bars').value=S.bars;$('#per').value=S.per;
  [['tempo',S.tempo],['swing',Math.round(S.swing*100)],['dens',Math.round(S.dens*100)],['crea',Math.round(S.crea*100)],['lick',Math.round(S.lick*100)],['mpull',Math.round(S.mpull*100)]].forEach(([id,v])=>{const el=$('#'+id);el.value=v;el.dispatchEvent(new Event('sync'))});
  $('#loop').checked=S.loop;document.querySelectorAll('[data-mo]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mo===S.mood));
  $('#home').checked=S.mod.home;modUI();renderInst()}
@@ -535,7 +587,7 @@ function spellPc(pc,sig){for(const L of LETS)if((NAT[L]+sig.acc[L]+12)%12===pc)r
 const pcName=(pc,sig)=>{const s=spellPc(pc,sig);return s.L+(s.a>0?'#':s.a<0?'b':'')};
 const abcKey=k=>{const sig=keySig(k);return pcName(k.pc,sig)+(ABCM[k.mode]?' '+ABCM[k.mode]:'')};
 const rootName=(pc,sig)=>{for(const L of LETS)if((NAT[L]+sig.acc[L]+12)%12===pc)return pcName(pc,sig);return pc===6&&sig.n>0?'F#':['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'][pc]};
-const chordName=(c,k)=>rootName(c.root,keySig(k))+Q[c.q].s.replace(/♭/g,'b').replace(/♯/g,'#').replace('°7','dim7').replace('6/9','69');
+const chordName=(c,k)=>rootName(c.root,keySig(k))+(c.suf||Q[c.q].s).replace(/♭/g,'b').replace(/♯/g,'#').replace('°7','dim7').replace('6/9','69');
 function abcNote(m,sig,st){const sp=spellPc(((m%12)+12)%12,sig),nat=m-sp.a,oct=Math.floor(nat/12)-1,key=sp.L+oct,cur=key in st?st[key]:sig.acc[sp.L];
  let acc='';if(cur!==sp.a){acc=sp.a>0?'^':sp.a<0?'_':'=';st[key]=sp.a}
  let s=oct>=5?sp.L.toLowerCase():sp.L;if(oct>=6)s+="'".repeat(oct-5);if(oct<=3)s+=','.repeat(4-oct);return acc+s}
@@ -606,7 +658,7 @@ function done(t){$('#shmsg').textContent=t}
 
 /* ---------- controls ---------- */
 $('#play').onclick=()=>{if(playing&&prog.mode==='take')stopAll();else{genCore();render();startProg({mode:'take',loop:true,segs:[takeSeg()]})}};
-$('#chs').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b)return;sel=+b.dataset.i;preview(sel);hl()});
+$('#chs').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b)return;sel=+b.dataset.i;gm='sel';preview(sel);hl()});
 $('#chs').addEventListener('keydown',e=>{const b=e.target.closest('.ch');if(!b||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();
  const i=+b.dataset.i;sel=i;setLane(i,cl(laneVals()[i]+(e.key==='ArrowUp'?1:-1),0,5));gen();$(`.ch[data-i="${i}"]`).focus()});
 $('#ks').addEventListener('click',e=>{const b=e.target.closest('.k');if(!b||b.disabled)return;const i=+b.dataset.i,m=S.mod.man;m.has(i)?m.delete(i):m.add(i);gen();$(`.k[data-i="${i}"]`)?.focus()});
@@ -624,7 +676,7 @@ $('#key').innerHTML=NN.map((n,i)=>`<option value="${i}">${n}</option>`).join('')
 $('#mode').innerHTML=Object.entries(MODES).map(([k,m])=>`<option value="${k}">${m[0]} — ${m[6]}</option>`).join('');
 $('#move').innerHTML=Object.entries(MOVES).map(([k,v])=>`<option value="${k}">${v[0]} — ${v[3]}</option>`).join('');
 const rs=(old,n)=>Array.from({length:n},(_,i)=>old[Math.floor(i*old.length/n)]??0);
-const resample=()=>{const n=N();S.tens=rs(S.tens,n);IK.forEach(k=>{S.inst[k].tens=rs(S.inst[k].tens.length?S.inst[k].tens:S.tens,n)});S.mod.man=new Set()};
+const resample=()=>{const n=N();S.pins={};S.tens=rs(S.tens,n);IK.forEach(k=>{S.inst[k].tens=rs(S.inst[k].tens.length?S.inst[k].tens:S.tens,n)});S.mod.man=new Set()};
 $('#key').onchange=e=>{S.key=+e.target.value;gen()};$('#mode').onchange=e=>{S.mode=e.target.value;gen()};
 $('#bars').onchange=e=>{S.bars=+e.target.value;resample();gen()};
 $('#per').onchange=e=>{S.per=+e.target.value;resample();gen()};
@@ -688,6 +740,53 @@ $('#simp').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target
   const map={};inc.blocks.forEach(b=>{let id=b.id;if(bById(id))id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);map[b.id]=id;if(LIB.blocks.length<150)LIB.blocks.push({...b,id})});
   const items=inc.song.items.filter(x=>map[x.id]&&bById(map[x.id])).map(x=>({id:map[x.id],rep:x.rep}));if(items.length){LIB.song.items=items;LIB.song.name=inc.song.name}
   renderLib();persist();setStat(`Imported ${inc.blocks.length} block${inc.blocks.length>1?'s':''}${items.length?' and the song':''}`)}catch(err){setStat('That file isn’t a song export from this page')}};
+/* ---------- chord geometry panel ---------- */
+const gsv=$('#gsv');let gm='sel',gview='fifths',gset=[],groot=0;
+const posAng=pc=>gview==='fifths'?pAng(pc):2*Math.PI*(((pc%12)+12)%12)/12;
+const ORDER5=[0,7,2,9,4,11,6,1,8,3,10,5];
+function chromArea(pcs){const a=uniq(pcs).map(p=>2*Math.PI*p/12).sort((x,y)=>x-y);if(a.length<3)return 0;let s=0;for(let i=0;i<a.length;i++)s+=Math.sin((i+1<a.length?a[i+1]:a[0]+2*Math.PI)-a[i]);return .5*s/Math.PI}
+const IC_COL=['#e5484d','#9aa7a1','#5b8def','#5b8def','#3fa58e','#b42f78'],IC_N=['semitone / major 7th','whole tone / minor 7th','minor 3rd / major 6th','major 3rd / minor 6th','perfect 4th / 5th','tritone'];
+function geoCur(){if(gm==='build')return{pcs:gset.slice(),root:gset.includes(groot)?groot:gset[0]??0};const c=chords[sel];if(!c)return{pcs:[],root:0};return{pcs:uniq(c.iv.map(x=>c.root+x)),root:c.root,c}}
+function drawGeo(){const W=gsv.clientWidth,H=gsv.clientHeight;if(!W)return;const {pcs,root,c}=geoCur(),cx=W/2,cy=H/2,r=Math.min(W,H)/2-34,A=geoArea(pcs),lv=geoLv(A);
+ const P=pc=>{const a=posAng(pc);return[cx+r*Math.sin(a),cy-r*Math.cos(a)]};let h=`<circle cx="${cx}" cy="${cy}" r="${r}" class="gring"/>`;
+ const sorted=pcs.slice().sort((a,b)=>posAng(a)-posAng(b));
+ for(let i=0;i<pcs.length;i++)for(let j=i+1;j<pcs.length;j++){const d=Math.abs(pcs[i]-pcs[j])%12,ic=Math.min(d,12-d),[x1,y1]=P(pcs[i]),[x2,y2]=P(pcs[j]);h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${IC_COL[ic-1]}" stroke-width="2" opacity=".55"/>`}
+ if(sorted.length>=3)h+=`<polygon points="${sorted.map(p=>P(p).map(z=>z.toFixed(1)).join(',')).join(' ')}" fill="${LV[lv].c}" fill-opacity=".38" stroke="${LV[lv].c}" stroke-width="2.5"/>`;
+ pcs.forEach(p=>{const [x,y]=P(p);h+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" class="gvec"/>`});
+ if(pcs.length){let x=0,y=0;pcs.forEach(p=>{const a=posAng(p);x+=Math.sin(a);y+=Math.cos(a)});x/=pcs.length;y/=pcs.length;const ex=cx+x*r,ey=cy-y*r;
+  if(Math.hypot(x,y)>.04)h+=`<line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" class="gres" marker-end="url(#gar)"/>`}
+ h=`<defs><marker id="gar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker></defs>`+h;
+ for(let pc=0;pc<12;pc++){const [x,y]=P(pc),on=pcs.includes(pc),a=posAng(pc),lx=cx+(r+20)*Math.sin(a),ly=cy-(r+20)*Math.cos(a);
+  h+=`<g class="gp" data-pc="${pc}"><circle cx="${x}" cy="${y}" r="16" fill="transparent"/><circle cx="${x}" cy="${y}" r="${on?8:5}" class="${on?'gon':'goff'}"${on&&pc===root?' stroke="var(--acc)" stroke-width="3"':''}/><text x="${lx}" y="${ly+5}" text-anchor="middle" class="gl2${on?' on':''}">${NN[pc]}</text></g>`}
+ h+=`<text x="${cx}" y="${cy+r*.45}" text-anchor="middle" class="garea">${Math.round(A*100)}%</text>`;
+ gsv.innerHTML=h;geoStats(pcs,root,c,A)}
+function geoStats(pcs,root,c,A){const lv=geoLv(A),gl=geoLevel(A),iv=uniq(pcs.map(p=>p-root)).sort((a,b)=>a-b),nm=pcs.length>=3?NN[root]+chordSuffix(iv):pcs.length?'(add notes)':'(empty)';
+ $('#gname').textContent=c&&gm==='sel'?c.sym:nm;
+ $('#gbar').style.width=Math.min(100,A/.85*100)+'%';$('#gbar').style.background=LV[lv].c;
+ const icv=icVec(pcs);
+ $('#gstats').innerHTML=`<dt>Area</dt><dd><strong>${Math.round(A*100)}%</strong> of the circle → tension <strong>${gl<0?'0':gl.toFixed(1)} · ${LV[lv].n}</strong>${c&&gm==='sel'?` <small>(the lane asked for ${c.t} · ${LV[c.t].n})</small>`:''}</dd>
+ <dt>Notes</dt><dd>${pcs.length?pcs.slice().sort((a,b)=>F5(a)-F5(b)).map(p=>NN[p]).join(' · '):'—'} <small>in circle-of-fifths order</small></dd>
+ <dt>Distances</dt><dd>${icv.map((n,i)=>n?`<span class="icc" style="--c:${IC_COL[i]}">${n}× ${IC_N[i]}</span>`:'').join(' ')||'—'}</dd>
+ <dt>Pull to a centre</dt><dd>${(spread(pcs)*100).toFixed(0)}% <small>(the arrow; long = notes huddle round one key, short = spread out)</small></dd>
+ <dt>Compare</dt><dd>On the chromatic circle the same notes cover ${Math.round(chromArea(pcs)*100)}%. That would rank a C–D♭–D cluster as calm, which is why tension is measured on the circle of fifths.</dd>`;
+ $('#gmsg').textContent=gm==='sel'&&c?`Chord ${sel+1} of ${chords.length}${c.pin?' · pinned':''}`:'Click notes on the circle to build a chord';
+ const rs=$('#groot');rs.innerHTML=pcs.map(p=>`<option value="${p}"${p===root?' selected':''}>Root ${NN[p]}</option>`).join('');rs.disabled=gm!=='build'||!pcs.length;
+ $('#gpin').textContent=`Pin to chord ${sel+1}`;$('#gpin').disabled=gm!=='build'||pcs.length<3;$('#gunpin').hidden=!(chords[sel]&&chords[sel].pin);
+ document.querySelectorAll('[data-gm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gm===gm));
+ $('#gnotes').innerHTML=ORDER5.map(p=>`<button class="btn xs" data-np="${p}" aria-pressed="${pcs.includes(p)}">${NN[p]}</button>`).join('')}
+new ResizeObserver(drawGeo).observe(gsv);
+function toggleNote(pc){if(gm!=='build'){const g=geoCur();gset=g.pcs.slice();groot=g.root;gm='build'}const i=gset.indexOf(pc);if(i>=0)gset.splice(i,1);else{if(gset.length>=7)return;gset.push(pc);if(gset.length===1)groot=pc}drawGeo();playSet(0.6)}
+function playSet(dur=1.3){const {pcs,root}=geoCur();if(!pcs.length||!initA())return;G.c.resume();if(!playing)applyMix(S.inst,0);const iv=uniq(pcs.map(p=>p-root)),c={root,q:nearestQ(iv),vi:voicingIv(iv)},t=G.c.currentTime+.03;
+ voice(c,null).forEach(m=>piano(S.inst.p.snd,m,t,dur,.7));bass(S.inst.b.snd,36+root,t,dur,.8)}
+gsv.addEventListener('click',e=>{const g=e.target.closest('.gp');if(g)toggleNote(+g.dataset.pc)});
+$('#gnotes').addEventListener('click',e=>{const b=e.target.closest('[data-np]');if(b)toggleNote(+b.dataset.np)});
+$('#gmodes').addEventListener('click',e=>{const b=e.target.closest('[data-gm]');if(!b)return;if(b.dataset.gm==='build'&&gm!=='build'){const g=geoCur();gset=g.pcs.slice();groot=g.root}gm=b.dataset.gm;drawGeo()});
+$('#gview').addEventListener('click',e=>{const b=e.target.closest('[data-gv]');if(!b)return;gview=b.dataset.gv;document.querySelectorAll('[data-gv]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawGeo()});
+$('#groot').onchange=e=>{groot=+e.target.value;drawGeo()};
+$('#gplay').onclick=()=>playSet();$('#gclear').onclick=()=>{gm='build';gset=[];drawGeo()};
+$('#gpin').onclick=()=>{const {pcs,root}=geoCur();if(pcs.length<3)return;S.pins[sel]={root,iv:uniq(pcs.map(p=>p-root)).sort((a,b)=>a-b)};gm='sel';gen()};
+$('#gunpin').onclick=()=>{delete S.pins[sel];gen()};
+$('#engine').onchange=e=>{S.engine=e.target.value;gen()};
 /* views */
 const VIEWS=['compose','band','mood','song','sheet','atlas'];
 function route(){let h=location.hash.slice(1),target=null;if(h.startsWith('src-')){target=h;h='atlas'}if(!VIEWS.includes(h))h='compose';

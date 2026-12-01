@@ -38,6 +38,8 @@ button{font:inherit;color:inherit}
 .ch i{font-style:normal;font-size:13px;display:flex;align-items:center;gap:5px;white-space:nowrap}
 .ch i::before{content:'';flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
 .ch .lk{color:var(--acc2);font-weight:700}
+.am{display:block;height:5px;border-radius:3px;background:var(--ln);margin-top:4px;overflow:hidden}.am>span{display:block;height:100%}
+.meas{stroke:var(--ink);stroke-width:3;stroke-linecap:round}.pinm{fill:var(--pan);stroke:var(--ink);stroke-width:2}
 .ch em{font-style:normal;font-size:13px;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ch.sel{border-color:var(--ln);background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .ch.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent)}
@@ -114,6 +116,17 @@ td:first-child{font-weight:600}
 .paper svg{max-width:100%}
 .cols{margin-top:16px}
 @media(max-width:600px){.appbar{position:static}.brand{font-size:22px}.ab1 .now{order:3}.tp .btn{padding:0 12px}}
+.ggrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:start}
+.gfig{max-width:420px;margin:0 auto}.gring{fill:none;stroke:var(--ln);stroke-width:1.5}.gvec{stroke:var(--ink);stroke-width:1.4;opacity:.55}
+.gres{stroke:var(--acc);stroke-width:3}.gon{fill:var(--ink)}.goff{fill:var(--ln)}.gp{cursor:pointer}.gl2{fill:var(--mut);font:600 14px Inter,sans-serif}.gl2.on{fill:var(--ink);font-weight:800}
+.garea{fill:var(--ink);font:800 30px 'Big Shoulders Display',sans-serif;opacity:.8;pointer-events:none}
+#gnotes{justify-content:center;margin-top:8px}#gview{margin-left:auto}
+.gname{font:800 40px/1 'Big Shoulders Display',sans-serif;margin:14px 0 8px}
+.gmeter{position:relative;height:12px;border-radius:6px;background:var(--ln);margin:0 0 22px}.gmeter>div{height:100%;border-radius:6px;transition:width .25s}
+.gmeter span{position:absolute;top:14px;font-size:12px;color:var(--mut);transform:translateX(-50%)}
+.icc{display:inline-block;font-size:13px;padding:1px 8px;border-radius:999px;border:1.5px solid var(--c);margin:2px 2px 2px 0;white-space:nowrap}
+@media(max-width:760px){.ggrid{grid-template-columns:minmax(0,1fr)}#gview{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.gmeter>div{transition:none}}
 .src{padding-left:1.4em;font-size:15px}.src li{margin:6px 0}.src a{color:var(--ink)}
 .foot{font-size:14px;color:var(--mut);margin-top:12px}
 @media(max-width:760px){.mgrid{grid-template-columns:minmax(0,1fr)}.fig.sq{margin:0 auto}}

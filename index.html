@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jazz Tension Map</title>
-<meta name="description" content="Draw a tension curve and a jazz band plays it: mood-tagged harmony, famous licks, per-instrument tension, song arranging and sheet music export.">
+<meta name="description" content="Draw a tension curve and a jazz band plays it. Chords are built from note vectors on the circle of fifths, and the area they span sets the tension.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -30,10 +30,28 @@
  <p class="lab" id="kh"></p>
  <div class="shapes" id="shapes"><span>Shape:</span></div>
 </section>
+<section class="card" id="geo" aria-label="Chord geometry">
+ <div class="mhead"><h2>Chord geometry</h2><p class="note" id="gmsg" style="margin:0" aria-live="polite"></p></div>
+ <p class="note" style="margin:6px 0 12px;max-width:72ch">Each note is a vector pointing to its place on the circle of fifths, and a chord is the shape its notes span. A bigger area means more tension. Neighbours on this circle (C, G, D) blend, while notes across it (C and F♯) clash.</p>
+ <div class="ggrid">
+  <div><div class="fig sq gfig"><svg id="gsv" role="img" aria-label="The chord's notes as vectors on the circle of fifths"></svg></div>
+   <div class="chips" id="gnotes" role="group" aria-label="Toggle notes"></div></div>
+  <div>
+   <div class="chips" id="gmodes" role="group" aria-label="What to show"><button class="btn sm" data-gm="sel" aria-pressed="true">Selected chord</button><button class="btn sm" data-gm="build" aria-pressed="false">Build your own</button>
+    <span class="chips" id="gview" role="group" aria-label="Circle"><button class="btn sm" data-gv="fifths" aria-pressed="true">Circle of fifths</button><button class="btn sm" data-gv="chrom" aria-pressed="false">Chromatic circle</button></span></div>
+   <p class="gname" id="gname"></p>
+   <div class="gmeter" aria-hidden="true"><div id="gbar"></div><span style="left:20%">1</span><span style="left:30.6%">2</span><span style="left:42.4%">3</span><span style="left:54.1%">4</span><span style="left:70.6%">5</span></div>
+   <dl id="gstats"></dl>
+   <div class="saverow" style="margin-top:12px"><button class="btn pri" id="gplay">▶ Hear it</button><select id="groot" aria-label="Root note"></select><button class="btn" id="gpin">Pin to chord</button><button class="btn" id="gunpin" hidden>Unpin</button><button class="btn" id="gclear">Clear</button></div>
+   <p class="foot">Distance colours: <span class="icc" style="--c:#3fa58e">4th/5th</span> <span class="icc" style="--c:#5b8def">3rds/6ths</span> <span class="icc" style="--c:#9aa7a1">2nds/7ths</span> <span class="icc" style="--c:#e5484d">semitone</span> <span class="icc" style="--c:#b42f78">tritone</span>. Pinning puts your chord into the take; the engine builds around it.</p>
+  </div>
+ </div>
+</section>
 <div class="cols">
  <section class="card">
   <h2>The band</h2>
   <div class="grid2">
+   <label class="f">Tension comes from<select id="engine"><option value="geo">Geometry: area on the circle of fifths</option><option value="label">Chord labels from listening research</option></select></label>
    <label class="f">Home key<select id="key"></select></label>
    <label class="f">Mode<select id="mode"></select></label>
    <label class="f">Length<select id="bars"><option>4</option><option selected>8</option><option>12</option><option>16</option></select></label>
@@ -118,6 +136,7 @@
 <section class="card">
  <h2>Mood atlas</h2>
  <p class="note">Valence runs from −2 (unpleasant) to +2 (pleasant), arousal from −2 (calm) to +2 (agitated), on Russell’s circumplex<a class="ref" href="#src-11">11</a>. Evidence: <span class="ev M">Measured</span> means that chord, scale or move was rated directly in a listening study. <span class="ev">Nearest tested</span> means the score comes from the closest type that was studied. <span class="ev">Jazz convention</span> means how players and teachers describe it; nobody measured it. The numbers place studied findings on one shared scale, so read them as positions, not lab means.</p>
+ <h3>Tension from geometry</h3><p class="note">When “Tension comes from” is set to Geometry, a chord’s tension is the area of the polygon its notes make on the circle of fifths, as a share of the whole circle. The levels are: 0 Home under 17%, 1 Glow 17–26%, 2 Lift 26–36%, 3 Pull 36–46%, 4 Bite 46–60%, 5 Burn 60% and up. Spread on this circle is a standard music-theory measure of how diatonic a set of notes is<a class="ref" href="#src-26">26</a>. Evenly spaced chords, like augmented and diminished, take the largest area for their size, which matches findings that they sound tense<a class="ref" href="#src-29">29</a>. The engine builds each chord note by note: a base chord from the key, plus up to three extensions chosen so the area lands on the lane’s target. The mood tags below still come from each chord’s base type.</p>
  <h3>Chords</h3><table class="stack"><thead><tr><th>Chord</th><th>Mood</th><th>Valence / arousal</th><th>Evidence</th><th>Why</th><th>Scale it plays</th></tr></thead><tbody id="tq"></tbody></table>
  <h3>Scales (what the melody draws on over each chord)</h3><table class="stack"><thead><tr><th>Scale</th><th>Mood</th><th>Evidence</th><th>Why</th></tr></thead><tbody id="ts"></tbody></table>
  <h3>Home modes</h3><table class="stack"><thead><tr><th>Mode</th><th>Mood</th><th>Valence / arousal</th><th>Evidence</th><th>Why</th></tr></thead><tbody id="tm"></tbody></table>
